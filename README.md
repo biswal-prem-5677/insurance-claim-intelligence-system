@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/biswal-prem-5677/insurance-claim-intelligence-system/main/assets/banner.svg" alt="Insurance Claim Intelligence" width="100%"/></p>
+
 # Insurance Claim Intelligence System - Complete Guide
 
 ## System Overview
