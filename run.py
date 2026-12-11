@@ -5,6 +5,7 @@ Entry point that imports and runs the Flask application from app/app.py
 Automatically opens the application in your default browser.
 """
 
+import os
 import sys
 import webbrowser
 import threading
@@ -30,5 +31,5 @@ if __name__ == '__main__':
     browser_thread.start()
     
     # Run the Flask app
-    app.run(debug=True, port=5000, use_reloader=False)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", host="127.0.0.1", port=5000, use_reloader=False)
 
