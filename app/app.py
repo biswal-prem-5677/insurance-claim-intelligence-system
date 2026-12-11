@@ -1,7 +1,9 @@
 """Insurance Claim Intelligence System - Web Application
 Flask web app for entering new insurance claims and viewing the fraud investigation dashboard.
 """
+import os
 import sys
+import numpy as np
 import pandas as pd
 import subprocess
 from flask import Flask, render_template, request, jsonify, send_file, redirect
@@ -18,6 +20,9 @@ DATA_DIR = PROJECT_ROOT / "data/processed"
 INPUT_CSV = DATA_DIR / "insurance_claims_cleaned.csv"
 GRAPH_CSV = DATA_DIR / "insurance_claims_graph_dataset.csv"
 DASHBOARD_FILE = PROJECT_ROOT / "fraud_investigation_network.html"
+
+# The cleaned/feature files were standardised (z-scored) on the original 1,000 claims.
+BASELINE_ROWS = 1000
 
 # Ensure data directory exists
 DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -37,6 +42,30 @@ def load_graph_data():
     if GRAPH_CSV.exists():
         return pd.read_csv(GRAPH_CSV)
     return None
+
+
+def standardised_columns(cleaned, graph):
+    """Return {column: (mean, std)} for columns the cleaned file stores as z-scores of the graph file.
+
+    The graph file keeps real-world units (dollars, years, ...). The cleaned file holds the same
+    values standardised on the original claims. New claims must be converted the same way
+    before they are appended, otherwise one raw value (e.g. 25000) distorts every statistic.
+    """
+    out = {}
+    base_c, base_g = cleaned.iloc[:BASELINE_ROWS], graph.iloc[:BASELINE_ROWS]
+    if len(base_c) != len(base_g):
+        return out
+    for col in base_c.select_dtypes("number").columns:
+        if col not in base_g.columns or not pd.api.types.is_numeric_dtype(base_g[col]):
+            continue
+        g = base_g[col].astype(float)
+        sd = g.std(ddof=0)
+        if g.isna().any() or sd == 0:
+            continue
+        z = (g - g.mean()) / sd
+        if np.allclose(z.to_numpy(), base_c[col].to_numpy(dtype=float), atol=1e-6):
+            out[col] = (float(g.mean()), float(sd))
+    return out
 
 
 def get_sample_form_data():
@@ -106,7 +135,9 @@ def add_claim():
 def api_add_claim():
     """API endpoint to add new claim to both CSVs"""
     try:
-        data = request.json
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({'success': False, 'error': 'Send a JSON object with the claim fields.'}), 400
         
         # Helper function for safe numeric conversion
         def safe_int(val, default=0):
@@ -172,6 +203,8 @@ def api_add_claim():
         auto_year = max(auto_year, 1900)
         
         # Update cleaned CSV row with form data
+        form_columns = {'age', 'total_claim_amount', 'auto_year', 'injury_severity_score',
+                        'bodily_injuries', 'annual_mileage', 'months_as_customer'}
         new_row_cleaned.update({
             'policy_number': policy_id,
             'age': age,
@@ -205,9 +238,13 @@ def api_add_claim():
             'fraud_reported': 0
         })
         
-        # Save to cleaned CSV
+        # Save to cleaned CSV (standardised units, so convert the raw form values first)
         if INPUT_CSV.exists():
             df_cleaned = pd.read_csv(INPUT_CSV)
+            if df_graph_template is not None:
+                for col, (mu, sd) in standardised_columns(df_cleaned, df_graph_template).items():
+                    if col in form_columns:
+                        new_row_cleaned[col] = (float(new_row_cleaned[col]) - mu) / sd
             df_cleaned = pd.concat([df_cleaned, pd.DataFrame([new_row_cleaned])], ignore_index=True)
         else:
             df_cleaned = pd.DataFrame([new_row_cleaned])
@@ -282,17 +319,20 @@ def view_graph():
 
 @app.route('/api/stats')
 def api_stats():
-    """Get dataset statistics"""
-    if INPUT_CSV.exists():
-        df = pd.read_csv(INPUT_CSV)
-        return jsonify({
-            'total_claims': len(df),
-            'avg_claim_amount': float(df['total_claim_amount'].mean()) if 'total_claim_amount' in df.columns else 0,
-            'max_claim_amount': float(df['total_claim_amount'].max()) if 'total_claim_amount' in df.columns else 0,
-            'states': df['policy_state'].nunique() if 'policy_state' in df.columns else 0,
-            'incident_types': df['incident_type'].nunique() if 'incident_type' in df.columns else 0
-        })
-    return jsonify({'error': 'No data available'}), 404
+    """Dataset statistics, computed from the graph dataset (real-world units, dollars)."""
+    df = load_graph_data()
+    if df is None:
+        df = load_existing_data()
+    if df is None:
+        return jsonify({'error': 'No data available'}), 404
+    amount = df['total_claim_amount'] if 'total_claim_amount' in df.columns else None
+    return jsonify({
+        'total_claims': int(len(df)),
+        'avg_claim_amount': float(amount.mean()) if amount is not None else 0,
+        'max_claim_amount': float(amount.max()) if amount is not None else 0,
+        'states': int(df['policy_state'].nunique()) if 'policy_state' in df.columns else 0,
+        'incident_types': int(df['incident_type'].nunique()) if 'incident_type' in df.columns else 0
+    })
 
 
 @app.route('/api/predict_claim', methods=['POST'])
@@ -300,7 +340,9 @@ def api_predict_claim():
     """API endpoint to predict fraud risk for a claim"""
     try:
         # Read JSON from frontend
-        data = request.get_json()
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({'success': False, 'error': 'Send a JSON object with the claim fields.'}), 400
         data['age'] = float(data.get('age', 0))
         data['vehicle_age'] = float(data.get('vehicle_age', 0))
         data['annual_mileage'] = float(data.get('annual_mileage', 0))
@@ -323,4 +365,5 @@ def api_predict_claim():
 if __name__ == '__main__':
     print("Starting Insurance Claim Intelligence System...")
     print("Open http://localhost:5000 in your browser")
-    app.run(debug=True, port=5000)
+    # Never ship debug=True: the Werkzeug debugger allows remote code execution.
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", host="127.0.0.1", port=5000)
