@@ -222,6 +222,53 @@ print(f"              Predicted 0   Predicted 1")
 print(f"  Actual 0: {cm[0,0]:13d} {cm[0,1]:13d}   (Legitimate)")
 print(f"  Actual 1: {cm[1,0]:13d} {cm[1,1]:13d}   (Fraud)")
 
+# ------------------------------------------------------------
+# Extra evaluation: threshold-free metrics, uncertainty, and a metrics file
+# ------------------------------------------------------------
+import json, platform
+import sklearn, xgboost
+from sklearn.metrics import roc_auc_score, average_precision_score
+
+test_proba = model.predict_proba(X_test_scaled)[:, 1]
+test_roc_auc = roc_auc_score(y_test, test_proba)
+test_pr_auc = average_precision_score(y_test, test_proba)
+train_f1 = f1_score(y_train, y_train_pred)
+
+# 95% bootstrap interval for the test F1 (the test set is small, so uncertainty matters)
+rng = np.random.default_rng(42)
+y_true_arr, y_pred_arr = y_test.to_numpy(), np.asarray(y_test_pred)
+boot = []
+for _ in range(2000):
+    idx = rng.integers(0, len(y_true_arr), len(y_true_arr))
+    if y_true_arr[idx].sum() == 0:
+        continue
+    boot.append(f1_score(y_true_arr[idx], y_pred_arr[idx]))
+f1_ci = (float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5)))
+
+print(f"  ROC-AUC:   {test_roc_auc:.4f}")
+print(f"  PR-AUC:    {test_pr_auc:.4f}")
+print(f"  F1 95% bootstrap CI: [{f1_ci[0]:.3f}, {f1_ci[1]:.3f}]  (n_test={len(y_test)})")
+
+Path("models").mkdir(exist_ok=True)
+metrics = {
+    "model": "XGBClassifier (V2, 18 derivable features)",
+    "n_train": int(len(y_train)), "n_test": int(len(y_test)),
+    "test": {
+        "accuracy": round(float(test_accuracy), 4), "precision": round(float(test_precision), 4),
+        "recall": round(float(test_recall), 4), "f1": round(float(test_f1), 4),
+        "roc_auc": round(float(test_roc_auc), 4), "pr_auc": round(float(test_pr_auc), 4),
+        "f1_95ci": [round(f1_ci[0], 4), round(f1_ci[1], 4)],
+    },
+    "train_f1": round(float(train_f1), 4),
+    "train_test_f1_gap": round(float(train_f1 - test_f1), 4),
+    "random_state": 42,
+    "versions": {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
+                 "scikit-learn": sklearn.__version__, "xgboost": xgboost.__version__},
+}
+with open("models/metrics_v2.json", "w", encoding="utf-8") as fh:
+    json.dump(metrics, fh, indent=2)
+print("Saved: models/metrics_v2.json")
+
 # ============================================================
 # STEP 9 — Feature Importance
 # ============================================================
