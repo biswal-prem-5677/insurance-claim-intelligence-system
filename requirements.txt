@@ -1,11 +1,3 @@
-# Runtime dependencies. Tested on Python 3.12.
-# The model artifacts in models/ were produced with exactly these numpy / scikit-learn / xgboost
-# versions (see models/metrics_v2.json). Pickles are version-sensitive, so these are pinned.
-numpy==2.5.5
-pandas==3.1.2
-scikit-learn==1.10.0
-xgboost==3.4.1
-joblib==1.6.0
-networkx==3.7
-pyvis==0.3.2
-Flask==3.1.3
+# Serving: the web app and the scoring API. The model is a plain JSON file, so no ML libraries are needed here.
+Flask>=3.0,<4
+gunicorn>=22

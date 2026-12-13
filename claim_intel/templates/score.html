@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Score a claim &middot; Claim Intelligence{% endblock %}
+{% block main %}
+<section class="hero">
+  <h1>Is this claim worth a closer look?</h1>
+  <p>Enter what you know at first notice of loss. You get a fraud-probability score, a clear recommendation, and the inputs that moved it. Nothing is stored or sent anywhere beyond the scoring itself.</p>
+</section>
+<div class="grid">
+  <form id="claim-form" class="panel" novalidate aria-label="Claim details">
+    <div class="row" style="margin-bottom:14px"><span class="muted small">Try an example:</span><span id="examples" class="row"></span></div>
+    <div id="fields"></div>
+    <div class="row"><button class="primary" type="submit">Score claim</button><button id="reset" type="button">Clear</button></div>
+  </form>
+  <aside class="panel sticky" aria-live="polite" aria-label="Result"><div id="result"><p class="muted">Fill in the claim, or load an example, to see its score.</p></div></aside>
+</div>
+{% endblock %}
+{% block scripts %}{% for src in links.env %}<script src="{{ src }}"></script>{% endfor %}<script src="{{ links.static }}app.js"></script>{% endblock %}

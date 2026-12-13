@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Claim Intelligence{% endblock %}</title>
+  <meta name="description" content="Fraud-risk triage for motor insurance claims, with an honest model card and a claim-network investigation view.">
+  <link rel="stylesheet" href="{{ links.static }}style.css">
+</head>
+<body{% block body_attrs %}{% endblock %}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="{{ links.score }}">Claim Intelligence</a>
+    <nav aria-label="Main">
+      <a href="{{ links.score }}" class="{{ 'on' if active == 'score' }}">Score a claim</a>
+      <a href="{{ links.investigate }}" class="{{ 'on' if active == 'investigate' }}">Investigate</a>
+      <a href="{{ links.model }}" class="{{ 'on' if active == 'model' }}">Model card</a>
+    </nav>
+  </div></header>
+  <main id="main" class="wrap">{% block main %}{% endblock %}</main>
+  <footer><div class="wrap">Claim Intelligence {{ version }} &middot; decision support for claim handlers, not a verdict &middot; built by <a href="https://github.com/biswal-prem-5677/insurance-claim-intelligence-system">Priyabrata Biswal</a></div></footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Investigate &middot; Claim Intelligence</title>
+  <meta name="description" content="Fraud-risk triage for motor insurance claims, with an honest model card and a claim-network investigation view.">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body data-base="data/">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="index.html">Claim Intelligence</a>
+    <nav aria-label="Main">
+      <a href="index.html" class="">Score a claim</a>
+      <a href="investigate.html" class="on">Investigate</a>
+      <a href="model.html" class="">Model card</a>
+    </nav>
+  </div></header>
+  <main id="main" class="wrap">
+<section class="hero">
+  <h1>Where do claims connect?</h1>
+  <p>Every claim is linked to the vehicle, location and ZIP code it involves. Shared links are where investigators look for repeat patterns. <span id="gstats" class="muted"></span></p>
+</section>
+<div class="tool">
+  <input id="search" type="search" placeholder="Find a claim, place or vehicle" aria-label="Search the network">
+  <label><input type="checkbox" data-k="p" checked> Claims</label>
+  <label><input type="checkbox" data-k="v" checked> Vehicles</label>
+  <label><input type="checkbox" data-k="l" checked> Locations</label>
+  <label><input type="checkbox" data-k="z"> ZIP codes</label>
+  <label><input type="checkbox" id="fraud-only"> Reported-fraud claims only</label>
+  <button id="reset-view" type="button" class="chip">Reset view</button>
+</div>
+<canvas id="g" role="img" aria-label="Network of claims and the entities they share"></canvas>
+<div class="legend"><span><i style="background:#e0243f"></i>Claim with reported fraud</span><span><i style="background:#5b6b8c"></i>Other claim</span><span><i style="background:#d4af37"></i>Vehicle</span><span><i style="background:#3fb68b"></i>Location</span><span><i style="background:#7d6a6e"></i>ZIP code</span><span class="muted">Scroll to zoom, drag to pan, click a node to see its links.</span></div>
+<div class="cols" style="margin:18px 0 40px">
+  <section class="panel"><h2>Selected</h2><div id="info" class="small"></div></section>
+  <section class="panel"><h2>Investigation leads</h2><div id="leads"></div></section>
+</div>
+<div id="tip" class="tip" role="tooltip"></div>
+</main>
+  <footer><div class="wrap">Claim Intelligence 2.0.0 &middot; decision support for claim handlers, not a verdict &middot; built by <a href="https://github.com/biswal-prem-5677/insurance-claim-intelligence-system">Priyabrata Biswal</a></div></footer>
+  <script src="static/graph.js"></script><script src="static/investigate.js"></script>
+</body>
+</html>

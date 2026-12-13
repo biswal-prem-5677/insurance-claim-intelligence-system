@@ -1,0 +1,175 @@
+{
+  "claims": 1000,
+  "frauds": 247,
+  "base_rate": 0.247,
+  "protocol": "3 x 5-fold stratified out-of-fold predictions (averaged); every claim is scored by models that never saw it",
+  "params": {
+    "max_depth": 1,
+    "n_estimators": 60,
+    "min_child_weight": 15,
+    "reg_lambda": 2.0,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8
+  },
+  "roc_auc": 0.7628,
+  "roc_auc_95ci": [
+    0.7245,
+    0.7992
+  ],
+  "pr_auc": 0.4814,
+  "brier": 0.1393,
+  "brier_baseline": 0.186,
+  "bands": {
+    "high": 0.25
+  },
+  "band_table": [
+    {
+      "band": "LOW",
+      "claims": 724,
+      "share": 0.724,
+      "fraud_rate": 0.11,
+      "frauds": 80
+    },
+    {
+      "band": "HIGH",
+      "claims": 276,
+      "share": 0.276,
+      "fraud_rate": 0.605,
+      "frauds": 167
+    }
+  ],
+  "review_capacity": [
+    {
+      "review_share": 0.05,
+      "claims_reviewed": 50,
+      "precision": 0.44,
+      "recall": 0.089,
+      "lift": 1.78
+    },
+    {
+      "review_share": 0.1,
+      "claims_reviewed": 100,
+      "precision": 0.54,
+      "recall": 0.219,
+      "lift": 2.19
+    },
+    {
+      "review_share": 0.2,
+      "claims_reviewed": 200,
+      "precision": 0.58,
+      "recall": 0.47,
+      "lift": 2.35
+    },
+    {
+      "review_share": 0.3,
+      "claims_reviewed": 300,
+      "precision": 0.563,
+      "recall": 0.684,
+      "lift": 2.28
+    }
+  ],
+  "calibration": [
+    {
+      "range": "0.00-0.10",
+      "claims": 6,
+      "predicted": 0.097,
+      "observed": 0.167
+    },
+    {
+      "range": "0.10-0.20",
+      "claims": 718,
+      "predicted": 0.131,
+      "observed": 0.11
+    },
+    {
+      "range": "0.35-0.50",
+      "claims": 5,
+      "predicted": 0.485,
+      "observed": 1.0
+    },
+    {
+      "range": "0.50-0.70",
+      "claims": 271,
+      "predicted": 0.553,
+      "observed": 0.598
+    }
+  ],
+  "ablations": [
+    {
+      "variant": "Final model (18 intake fields)",
+      "roc_auc": 0.7628,
+      "pr_auc": 0.4814
+    },
+    {
+      "variant": "+ age and sex (excluded on purpose)",
+      "roc_auc": 0.7629,
+      "pr_auc": 0.4779
+    },
+    {
+      "variant": "+ hobbies (excluded on purpose)",
+      "roc_auc": 0.8584,
+      "pr_auc": 0.6329
+    },
+    {
+      "variant": "- damage severity",
+      "roc_auc": 0.5917,
+      "pr_auc": 0.2875
+    },
+    {
+      "variant": "Damage severity only",
+      "roc_auc": 0.7532,
+      "pr_auc": 0.4814
+    }
+  ],
+  "top_features": [
+    {
+      "feature": "incident_severity=Major Damage",
+      "gain": 0.4287
+    },
+    {
+      "feature": "incident_severity=Minor Damage",
+      "gain": 0.1721
+    },
+    {
+      "feature": "vehicle_claim",
+      "gain": 0.0907
+    },
+    {
+      "feature": "claim_to_premium",
+      "gain": 0.0709
+    },
+    {
+      "feature": "property_claim",
+      "gain": 0.0517
+    },
+    {
+      "feature": "vehicle_share",
+      "gain": 0.0445
+    },
+    {
+      "feature": "collision_type=Rear Collision",
+      "gain": 0.041
+    },
+    {
+      "feature": "injury_share",
+      "gain": 0.039
+    },
+    {
+      "feature": "auto_year",
+      "gain": 0.0348
+    },
+    {
+      "feature": "witnesses",
+      "gain": 0.0267
+    }
+  ],
+  "data_sha256": "3cc20e1659bab914",
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.4.1"
+  }
+}

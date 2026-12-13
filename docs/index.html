@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Score a claim &middot; Claim Intelligence</title>
+  <meta name="description" content="Fraud-risk triage for motor insurance claims, with an honest model card and a claim-network investigation view.">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="index.html">Claim Intelligence</a>
+    <nav aria-label="Main">
+      <a href="index.html" class="on">Score a claim</a>
+      <a href="investigate.html" class="">Investigate</a>
+      <a href="model.html" class="">Model card</a>
+    </nav>
+  </div></header>
+  <main id="main" class="wrap">
+<section class="hero">
+  <h1>Is this claim worth a closer look?</h1>
+  <p>Enter what you know at first notice of loss. You get a fraud-probability score, a clear recommendation, and the inputs that moved it. Nothing is stored or sent anywhere beyond the scoring itself.</p>
+</section>
+<div class="grid">
+  <form id="claim-form" class="panel" novalidate aria-label="Claim details">
+    <div class="row" style="margin-bottom:14px"><span class="muted small">Try an example:</span><span id="examples" class="row"></span></div>
+    <div id="fields"></div>
+    <div class="row"><button class="primary" type="submit">Score claim</button><button id="reset" type="button">Clear</button></div>
+  </form>
+  <aside class="panel sticky" aria-live="polite" aria-label="Result"><div id="result"><p class="muted">Fill in the claim, or load an example, to see its score.</p></div></aside>
+</div>
+</main>
+  <footer><div class="wrap">Claim Intelligence 2.0.0 &middot; decision support for claim handlers, not a verdict &middot; built by <a href="https://github.com/biswal-prem-5677/insurance-claim-intelligence-system">Priyabrata Biswal</a></div></footer>
+  <script src="static/scorer.js"></script><script src="static/env-demo.js"></script><script src="static/app.js"></script>
+</body>
+</html>

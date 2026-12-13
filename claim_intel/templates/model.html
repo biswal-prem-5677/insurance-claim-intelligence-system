@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Model card &middot; Claim Intelligence{% endblock %}
+{% block main %}
+<section class="hero">
+  <h1>How far can you trust this score?</h1>
+  <p>Every number below is produced by <code>python -m claim_intel.training</code> on the 1,000-claim dataset in this repository. Each claim was scored by models that never saw it.</p>
+</section>
+<div id="card">
+  <div class="stats">
+    <div class="stat"><b id="m-auc">-</b><span>ROC-AUC (<span id="m-auc-ci"></span>)</span></div>
+    <div class="stat"><b id="m-claims">-</b><span>claims in the dataset</span></div>
+    <div class="stat"><b id="m-frauds">-</b><span>reported fraud</span></div>
+  </div>
+  <div class="note"><b>The honest summary.</b> In this dataset almost all of the signal sits in one field: <b>damage severity</b>. A model that sees only severity scores about as well as the full model, and a model without it is barely better than chance. The other fields are collected so the score reflects the whole claim and so they can feed the investigation view, but they add very little predictive power here.</div>
+  <div class="cols">
+    <section class="panel"><h2>Two risk bands</h2><p class="muted small">Scores cluster into two groups, so there are two bands, split at the portfolio's average fraud rate. "Fraud rate" is the share of claims in the band that really were fraud.</p><div id="t-bands"></div></section>
+    <section class="panel"><h2>If you can only review some claims</h2><p class="muted small">Reviewing the highest-scored claims first. Lift is how many times better than picking claims at random.</p><div id="t-capacity"></div></section>
+  </div>
+  <div class="cols" style="margin-top:20px">
+    <section class="panel"><h2>Is the probability honest?</h2><p class="muted small">Predicted probability against what actually happened, per score range.</p><div id="t-cal"></div></section>
+    <section class="panel"><h2>What each input contributes</h2><p class="muted small">Same evaluation, different input sets. Rows marked "excluded on purpose" are not used by the product.</p><div id="t-abl"></div></section>
+  </div>
+  <section class="panel" style="margin-top:20px">
+    <h2>What the model deliberately does not use</h2>
+    <p><b>Age and sex.</b> They add nothing here (the score does not improve) and have no place in a fraud decision.</p>
+    <p><b>Hobbies.</b> The source data has a hobbies column that raises the score considerably, because two hobbies are labelled fraud far more often than any other. That is almost certainly an artifact of how the dataset was built, and profiling people by lifestyle is not a defensible fraud indicator, so it is excluded.</p>
+    <p><b>Identifiers and exact locations</b> (policy number, ZIP code, street address).</p>
+  </section>
+  <section class="panel" style="margin-top:20px">
+    <h2>Limits you should know about</h2>
+    <p>With only 1,000 claims the estimates have wide error bars, as the confidence interval above shows. This is a public-style benchmark dataset, not your company's claims, so treat the model as a worked example of the method. Before any real use it should be retrained and re-validated on your own data, with a fairness review. The score is for prioritising human review and must never be the sole reason to deny or delay a claim.</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}{% for src in links.env %}<script src="{{ src }}"></script>{% endfor %}<script src="{{ links.static }}app.js"></script>{% endblock %}
