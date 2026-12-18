@@ -4,7 +4,7 @@
 
 Fraud-risk triage for motor insurance claims. Enter what you know at first notice of loss and get a fraud probability, a clear referral recommendation, and the inputs that moved the score. A second view shows how claims connect through the vehicles, locations and ZIP codes they share.
 
-**[Try the live demo](https://biswal-prem-5677.github.io/insurance-claim-intelligence-system/)**. The real model runs in your browser, so nothing you type leaves your device.
+**[Try the live demo](https://biswal-prem-5677.github.io/insurance-claim-intelligence/)**. The real model runs in your browser, so nothing you type leaves your device.
 
 ## What you get
 
@@ -99,9 +99,11 @@ pytest
 
 They cover validation of every field, scoring invariants (for example Major Damage always outscores other severities), consistency between `model.json` and the data it was trained on, XGBoost-versus-pure-Python agreement on all 1,000 claims, the API and its security headers, the graph and the statistics (including a planted hotspot that must be detected), that `docs/` and `MODEL_CARD.md` are in sync with their sources, and Node-based parity between the Python and browser scorers (skipped if Node is absent).
 
-## Publish the demo (one-time)
+## Publishing the demo
 
-Repository **Settings > Pages > Build and deployment > Deploy from a branch > `main` / `/docs`**. The site appears at the link above within a minute.
+The live demo is served from the portfolio hub, [`biswal-prem-5677.github.io`](https://github.com/biswal-prem-5677/biswal-prem-5677.github.io), which holds a copy of `docs/` in its `insurance-claim-intelligence/` folder. To update it: rebuild with `python -m claim_intel.build_demo`, then copy `docs/` over that folder.
+
+To serve it from this repository instead, use **Settings > Pages > Deploy from a branch > `main` / `/docs`**.
 
 ## What changed from v1
 
